@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>LIFE OS — личная панель</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b0d12;--panel:#131720;--panel2:#191f2b;--line:#252d3b;--text:#edf1f7;--muted:#8e9aab;--accent:#9b8cff;--green:#65d6a3;--red:#ff8585;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1a1a32 0%,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh;max-width:1500px;margin:auto}
+aside{border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:28px;background:#0d1017cc}
+.brand{padding:0 12px}.brand b{font-size:18px;letter-spacing:.14em}.brand span{display:block;color:var(--muted);font-size:11px;letter-spacing:.18em;margin-top:5px}
+nav{display:grid;gap:6px}.navbtn{border:0;background:transparent;color:var(--muted);padding:12px 14px;border-radius:12px;text-align:left;display:flex;gap:12px;align-items:center}.navbtn.active,.navbtn:hover{background:var(--panel2);color:var(--text)}.navbtn .ico{width:20px;text-align:center;color:var(--accent)}
+.sidebottom{margin-top:auto;padding:12px;color:var(--muted);font-size:12px}
+main{padding:34px clamp(18px,4vw,56px) 60px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}.top h1{font-size:clamp(25px,4vw,36px);margin:6px 0 0;letter-spacing:-.04em}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 14px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#100e20;font-weight:700}.btn:hover{filter:brightness(1.12)}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:linear-gradient(145deg,#171c27,#121620);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}.statlabel{color:var(--muted);font-size:13px}.statnum{font-size:30px;font-weight:700;letter-spacing:-.04em;margin-top:8px}.statfoot{color:var(--muted);font-size:12px;margin-top:3px}
+.two{grid-template-columns:1.15fr .85fr}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
+.itemlist{display:grid;gap:10px}.item{display:flex;gap:12px;align-items:flex-start;padding:12px;background:#0f131c;border:1px solid #222a37;border-radius:13px}.itemmain{flex:1;min-width:0}.itemtitle{font-weight:600;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:4px}.check{width:19px;height:19px;accent-color:var(--accent);margin-top:2px}.tag{font-size:11px;color:#c9c1ff;background:#282440;padding:4px 8px;border-radius:20px;white-space:nowrap}
+.progress{height:7px;background:#282e3a;border-radius:99px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8d7bff,#65d6a3);border-radius:99px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
+.page{display:none}.page.active{display:block}.pagegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+textarea,input,select{width:100%;background:#0d1119;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:11px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--accent)}textarea{min-height:100px;resize:vertical}
+.modalback{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modalback.open{display:flex}.modal{width:min(520px,100%);background:#151a25;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0009}.modal h2{margin:0 0 18px}.form{display:grid;gap:12px}.form label{display:grid;gap:6px;color:var(--muted);font-size:13px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}.danger{color:var(--red)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:850px){.app{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:3;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px;gap:10px;background:#0d1017f2;backdrop-filter:blur(12px)}.brand{padding:0 4px}.brand span{display:none}nav{display:flex;overflow-x:auto;gap:4px}.navbtn{padding:9px 11px;white-space:nowrap;font-size:13px}.navbtn .ico{display:none}.sidebottom{display:none}main{padding:24px 16px 48px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.pagegrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}}
+@media(max-width:420px){.statnum{font-size:25px}.card{padding:16px}.btn{padding:9px 11px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><b>LIFE OS</b><span>YOUR PERSONAL SYSTEM</span></div>
+  <nav id="nav">
+    <button class="navbtn active" data-page="dashboard"><span class="ico">⌂</span>Обзор</button>
+    <button class="navbtn" data-page="tasks"><span class="ico">✓</span>Задачи</button>
+    <button class="navbtn" data-page="goals"><span class="ico">◎</span>Цели</button>
+    <button class="navbtn" data-page="projects"><span class="ico">▦</span>Проекты</button>
+    <button class="navbtn" data-page="thoughts"><span class="ico">✎</span>Мысли</button>
+    <button class="navbtn" data-page="wishlist"><span class="ico">♡</span>Желания</button>
+  </nav>
+  <div class="sidebottom">Локальное хранение · без аккаунта<br>Данные остаются в этом браузере.</div>
+</aside>
+<main>
+  <div class="top">
+    <div><div class="eyebrow" id="today"></div><h1 id="pagetitle">Твоя жизнь, в одном месте.</h1></div>
+    <div class="actions">
+      <button class="btn" id="exportBtn">Экспорт данных</button>
+      <button class="btn" id="importBtn">Импорт</button>
+      <button class="btn primary" id="addBtn">＋ Добавить</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </div>
+
+  <section class="page active" id="page-dashboard">
+    <div class="grid stats">
+      <div class="card"><div class="statlabel">Открытые задачи</div><div class="statnum" id="statTasks">0</div><div class="statfoot">То, что ещё предстоит</div></div>
+      <div class="card"><div class="statlabel">Активные цели</div><div class="statnum" id="statGoals">0</div><div class="statfoot">Движение к важному</div></div>
+      <div class="card"><div class="statlabel">Проекты</div><div class="statnum" id="statProjects">0</div><div class="statfoot">Идеи в работе</div></div>
+      <div class="card"><div class="statlabel">Записано мыслей</div><div class="statnum" id="statThoughts">0</div><div class="statfoot">Не нужно держать в голове</div></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><div class="sectionhead"><h2>Ближайшие задачи</h2><button class="btn" data-goto="tasks">Все задачи</button></div><div class="itemlist" id="dashTasks"></div></div>
+      <div class="card"><div class="sectionhead"><h2>Цели в движении</h2><button class="btn" data-goto="goals">Все цели</button></div><div class="itemlist" id="dashGoals"></div></div>
+      <div class="card"><div class="sectionhead"><h2>Последние мысли</h2><button class="btn" data-goto="thoughts">Открыть</button></div><div class="itemlist" id="dashThoughts"></div></div>
+      <div class="card"><div class="sectionhead"><h2>Хочу попробовать</h2><button class="btn" data-goto="wishlist">Список желаний</button></div><div class="itemlist" id="dashWishes"></div></div>
+    </div>
+  </section>
+  <section class="page" id="page-tasks"><div class="sectionhead"><h2>Задачи</h2><span class="muted small">Маленькие следующие шаги</span></div><div class="itemlist" id="tasksList"></div></section>
+  <section class="page" id="page-goals"><div class="sectionhead"><h2>Цели</h2><span class="muted small">То, к чему ты движешься</span></div><div class="grid pagegrid" id="goalsList"></div></section>
+  <section class="page" id="page-projects"><div class="sectionhead"><h2>Проекты</h2><span class="muted small">Несколько шагов к результату</span></div><div class="grid pagegrid" id="projectsList"></div></section>
+  <section class="page" id="page-thoughts"><div class="sectionhead"><h2>Выгрузка мыслей</h2><span class="muted small">Записывай без сортировки</span></div><div class="itemlist" id="thoughtsList"></div></section>
+  <section class="page" id="page-wishlist"><div class="sectionhead"><h2>Список желаний</h2><span class="muted small">Вещи, места и впечатления</span></div><div class="itemlist" id="wishlistList"></div></section>
+</main>
+</div>
+
+<div class="modalback" id="modalback">
+ <div class="modal">
+  <h2 id="modalTitle">Добавить</h2>
+  <form class="form" id="itemForm">
+   <label>Раздел<select id="kind"><option value="task">Задача</option><option value="goal">Цель</option><option value="project">Проект</option><option value="thought">Мысль</option><option value="wish">Желание</option></select></label>
+   <label>Название / мысль<input id="title" required maxlength="180" placeholder="Что хочешь записать?"></label>
+   <label id="descWrap">Подробности<textarea id="description" placeholder="Контекст, идеи, следующие шаги..."></textarea></label>
+   <div class="formrow" id="extraRow">
+    <label id="dateWrap">Срок<input id="date" type="date"></label>
+    <label id="progressWrap">Прогресс, %<input id="progress" type="number" min="0" max="100" value="0"></label>
+   </div>
+   <div class="modalfoot"><button type="button" class="btn" id="cancelBtn">Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
+  </form>
+ </div>
+</div>
+<script>
+const KEY='lifeos_v1';
+const empty={tasks:[],goals:[],projects:[],thoughts:[],wishlist:[]};
+let data=load(), currentPage='dashboard';
+function load(){try{return {...structuredClone(empty),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(empty)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtDate(d){if(!d)return '';let x=new Date(d+'T12:00:00');return x.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function emptyMsg(msg){return `<div class="empty">${msg}</div>`}
+function taskHTML(x){return `<div class="item"><input class="check" type="checkbox" data-done="${x.id}" ${x.done?'checked':''}><div class="itemmain"><div class="itemtitle" style="${x.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(x.title)}</div><div class="meta">${x.date?'Срок: '+fmtDate(x.date):'Без срока'}${x.description?' · '+esc(x.description):''}</div></div><button class="btn" data-delete="${x.id}" data-type="tasks">×</button></div>`}
+function goalHTML(x){return `<div class="card"><div class="sectionhead"><h2>${esc(x.title)}</h2><button class="btn" data-delete="${x.id}" data-type="goals">×</button></div><div class="muted small">${esc(x.description||'Цель без описания')}</div><div class="progress"><i style="width:${Math.min(100,Math.max(0,+x.progress||0))}%"></i></div><div class="meta">${+x.progress||0}% выполнено ${x.date?'· до '+fmtDate(x.date):''}</div><div class="toolbar" style="margin-top:12px"><button class="btn" data-progress="${x.id}" data-delta="-10">−10%</button><button class="btn" data-progress="${x.id}" data-delta="10">+10%</button></div></div>`}
+function simpleHTML(x,type){return `<div class="item"><div class="itemmain"><div class="itemtitle">${esc(x.title)}</div>${x.description?`<div class="meta note">${esc(x.description)}</div>`:''}<div class="meta">${fmtDate(x.created)}</div></div><button class="btn" data-delete="${x.id}" data-type="${type}">×</button></div>`}
+function fill(id,items,fn,msg){document.getElementById(id).innerHTML=items.length?items.map(fn).join(''):emptyMsg(msg)}
+function render(){
+ const open=data.tasks.filter(x=>!x.done);
+ document.getElementById('statTasks').textContent=open.length;
+ document.getElementById('statGoals').textContent=data.goals.length;
+ document.getElementById('statProjects').textContent=data.projects.length;
+ document.getElementById('statThoughts').textContent=data.thoughts.length;
+ fill('dashTasks',open.slice(0,4),taskHTML,'Пока нет задач. Добавь первую.');
+ fill('dashGoals',data.goals.slice(0,3),goalHTML,'Добавь цель, которая важна.');
+ fill('dashThoughts',[...data.thoughts].reverse().slice(0,3),x=>simpleHTML(x,'thoughts'),'Здесь будут твои мысли.');
+ fill('dashWishes',data.wishlist.slice(0,3),x=>simpleHTML(x,'wishlist'),'Пока список пуст.');
+ fill('tasksList',[...data.tasks].sort((a,b)=>(a.done-b.done)||((a.date||'9999').localeCompare(b.date||'9999'))),taskHTML,'Задач пока нет.');
+ fill('goalsList',data.goals,x=>goalHTML(x),'Целей пока нет.');
+ fill('projectsList',data.projects,x=>simpleHTML(x,'projects'),'Проектов пока нет.');
+ fill('thoughtsList',[...data.thoughts].reverse(),x=>simpleHTML(x,'thoughts'),'Мысли можно записывать без структуры — разберёшь позже.');
+ fill('wishlistList',data.wishlist,x=>simpleHTML(x,'wishlist'),'Добавляй сюда всё, что хочется попробовать, купить или увидеть.');
+}
+function goto(p){currentPage=p;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('pagetitle').textContent=({dashboard:'Твоя жизнь, в одном месте.',tasks:'Задачи',goals:'Цели',projects:'Проекты',thoughts:'Выгрузи всё из головы.',wishlist:'То, чего хочется.'})[p];}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)goto(b.dataset.page)});
+document.addEventListener('click',e=>{
+ let g=e.target.closest('[data-goto]');if(g)goto(g.dataset.goto);
+ let d=e.target.closest('[data-delete]');if(d){let t=d.dataset.type;data[t]=data[t].filter(x=>x.id!==d.dataset.delete);save()}
+ let c=e.target.closest('[data-done]');if(c){let x=data.tasks.find(x=>x.id===c.dataset.done);if(x){x.done=c.checked;save()}}
+ let p=e.target.closest('[data-progress]');if(p){let x=data.goals.find(x=>x.id===p.dataset.progress);if(x){x.progress=Math.max(0,Math.min(100,(+x.progress||0)+(+p.dataset.delta)));save()}}
+});
+const modal=document.getElementById('modalback');
+function openModal(defaultKind){document.getElementById('itemForm').reset();document.getElementById('kind').value=defaultKind||({tasks:'task',goals:'goal',projects:'project',thoughts:'thought',wishlist:'wish'}[currentPage]||'task');document.getElementById('progress').value=0;modal.classList.add('open');updateForm()}
+function updateForm(){let k=document.getElementById('kind').value;document.getElementById('progressWrap').style.display=k==='goal'?'grid':'none';document.getElementById('dateWrap').style.display=['task','goal','project'].includes(k)?'grid':'none';document.getElementById('descWrap').style.display=k==='thought'?'none':'grid';document.getElementById('modalTitle').textContent='Новая запись'}
+document.getElementById('kind').addEventListener('change',updateForm);
+document.getElementById('addBtn').onclick=()=>openModal();
+document.getElementById('cancelBtn').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+document.getElementById('itemForm').onsubmit=e=>{
+ e.preventDefault();let k=document.getElementById('kind').value,title=document.getElementById('title').value.trim();if(!title)return;
+ let x={id:crypto.randomUUID(),title,description:document.getElementById('description').value.trim(),created:new Date().toISOString(),date:document.getElementById('date').value,progress:+document.getElementById('progress').value||0,done:false};
+ let key=({task:'tasks',goal:'goals',project:'projects',thought:'thoughts',wish:'wishlist'})[k];data[key].push(x);modal.classList.remove('open');save();goto(({task:'tasks',goal:'goals',project:'projects',thought:'thoughts',wish:'wishlist'})[k]);
+};
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='life-os-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!v||typeof v!=='object')throw 0;data={...structuredClone(empty),...v};save();alert('Данные импортированы.')}catch(err){alert('Не удалось прочитать файл резервной копии.')}e.target.value=''};
+document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openModal('thought')}});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
